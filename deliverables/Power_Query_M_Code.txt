@@ -1,0 +1,13 @@
+// NOVA Ingredients Group - Power Query M scripts
+let
+    Source = Excel.CurrentWorkbook(){[Name="GeneralLedger"]}[Content],
+    Trimmed = Table.TransformColumns(Source,{{"GL Account", Text.Trim, type text},{"Cost Centre", Text.Trim, type text},{"Department", Text.Trim, type text},{"Transaction Currency", Text.Upper, type text}}),
+    ChangedTypes = Table.TransformColumnTypes(Trimmed,{{"Transaction Date", type date},{"Posting Date", type date},{"Transaction Amount", type number},{"Exchange Rate", type number},{"Reporting Amount", type number}}),
+    Accounts = Excel.CurrentWorkbook(){[Name="AccountMapping"]}[Content],
+    CostCentres = Excel.CurrentWorkbook(){[Name="CostCentreMapping"]}[Content],
+    AccountJoin = Table.NestedJoin(ChangedTypes,{"GL Account"},Accounts,{"GL Account"},"AccountMap",JoinKind.LeftOuter),
+    AccountExpanded = Table.ExpandTableColumn(AccountJoin,"AccountMap",{"Account Description","Financial Statement Category","Expense Classification","Controlling Category","Active/Inactive Status"}),
+    CCJoin = Table.NestedJoin(AccountExpanded,{"Cost Centre"},CostCentres,{"Cost Centre Code"},"CCMap",JoinKind.LeftOuter),
+    CCExpanded = Table.ExpandTableColumn(CCJoin,"CCMap",{"Cost Centre Name","Department","Entity","Manager","Active Status"}),
+    ReportingFlag = Table.AddColumn(CCExpanded,"Mapping Status",each if [#"Active/Inactive Status"]<>"Active" then "Inactive Account" else if [Active Status]<>"Active" then "Inactive Cost Centre" else if [GL Account]=null then "Missing Account" else "Valid",type text)
+in ReportingFlag
