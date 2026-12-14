@@ -620,6 +620,8 @@ qa.save(OUT/'QA_Test_Report.xlsx')
 
 **Synthetic portfolio project — no actual Givaudan or confidential organisational data.**
 
+![Finance dashboard preview](assets/dashboard_preview.png)
+
 ## Deliverables
 - `deliverables/Finance_Automation_Engine.xlsx` — complete 15-sheet workbook.
 - `deliverables/Financial_Data_Source.xlsx` — 7,000-row synthetic source dataset and mappings.
@@ -632,9 +634,18 @@ qa.save(OUT/'QA_Test_Report.xlsx')
 - `deliverables/QA_Test_Report.xlsx`
 - `deliverables/Power_Query_M_Code.txt`
 
-## Automated VBA embedding
+## Repository status
 
-Automated `.xlsm` binary embedding is intentionally excluded because it cannot be safely created or verified on macOS. Desktop Excel users can import the modules from `deliverables/VBA_Modules/` and test/save the workbook as XLSM if required.
+| Component | Status |
+|---|---|
+| Synthetic data | Complete |
+| Excel architecture | Complete |
+| Validation and reconciliation | Complete |
+| Dashboard and reporting | Complete |
+| VBA source | Complete |
+| Automated VBA/XLSM | Desktop-only limitation |
+| Power Query source | Complete; connections require desktop Excel |
+| Automated tests | Passing |
 
 ## Run
 ```bash
@@ -642,6 +653,10 @@ python3 src/build_project.py
 python3 src/finalise_workbook.py
 python3 tests/test_deliverables.py
 ```
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
 ''')
 
 (ROOT/'requirements.txt').write_text('openpyxl>=3.1\npandas>=2.0\nnumpy>=1.24\npython-pptx>=1.0\nreportlab>=4.0\nxlsxwriter>=3.0\n')
